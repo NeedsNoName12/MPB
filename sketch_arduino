@@ -1,0 +1,79 @@
+// Dual Peltier DHT22 Humidity Control
+// Controls two Peltier devices based on humidity readings from DHT22 sensor
+// Turns ON both Peltiers when humidity > 60%, OFF otherwise
+ 
+#include <DHT.h>
+ 
+// Pin definitions
+#define DHTPIN 2           // DHT22 sensor connected to digital pin 2
+#define DHTTYPE DHT22      // DHT22 sensor type
+#define PELTIER_PIN_1 7    // First Peltier device on pin 7
+#define PELTIER_PIN_2 9    // Second Peltier device on pin 9
+ 
+// Humidity threshold for dehumidifying
+#define HUMIDITY_THRESHOLD 80.0
+ 
+// Initialize DHT sensor
+DHT dht(DHTPIN, DHTTYPE);
+ 
+void setup() {
+  // Initialize serial communication
+  Serial.begin(9600);
+  Serial.println("Dual Peltier DHT22 Humidity Control");
+  Serial.println("====================================");
+  
+  // Initialize Peltier pins as OUTPUT and start LOW
+  pinMode(PELTIER_PIN_1, OUTPUT);
+  pinMode(PELTIER_PIN_2, OUTPUT);
+  digitalWrite(PELTIER_PIN_1, LOW);
+  digitalWrite(PELTIER_PIN_2, LOW);
+  
+  // Initialize DHT sensor
+  dht.begin();
+  
+  Serial.println("System initialized");
+  Serial.println("Peltier 1 (Pin 7): OFF");
+  Serial.println("Peltier 2 (Pin 9): OFF");
+  Serial.println();
+}
+ 
+void loop() {
+  // Wait a few seconds between measurements
+  delay(2000);
+  
+  // Read humidity from DHT22 sensor
+  float humidity = dht.readHumidity();
+  float temperature = dht.readTemperature();
+  
+  // Check if reading failed
+  if (isnan(humidity) || isnan(temperature)) {
+    Serial.println("ERROR: Failed to read from DHT22 sensor!");
+    return;
+  }
+  
+  // Display sensor readings
+  Serial.print("Temperature: ");
+  Serial.print(temperature);
+  Serial.print(" °C | Humidity: ");
+  Serial.print(humidity);
+  Serial.println(" %");
+  
+  // Control both Peltier devices based on humidity threshold
+  if (humidity > HUMIDITY_THRESHOLD) {
+    // Turn ON both Peltiers for dehumidifying
+    digitalWrite(PELTIER_PIN_1, HIGH);
+    digitalWrite(PELTIER_PIN_2, HIGH);
+    Serial.println("Status: Humidity HIGH - Dehumidifying");
+    Serial.println("Peltier 1 (Pin 7): ON");
+    Serial.println("Peltier 2 (Pin 9): ON");
+  } else {
+    // Turn OFF both Peltiers
+    digitalWrite(PELTIER_PIN_1, LOW);
+    digitalWrite(PELTIER_PIN_2, LOW);
+    Serial.println("Status: Humidity OK - Peltiers OFF");
+    Serial.println("Peltier 1 (Pin 7): OFF");
+    Serial.println("Peltier 2 (Pin 9): OFF");
+  }
+  
+  Serial.println();
+}
